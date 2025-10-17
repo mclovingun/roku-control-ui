@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Roku TV Control (192.168.4.80)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #0f172a;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --ok: #34d399;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, Segoe UI, Roboto, Arial;
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+    }
+
+    h1,
+    h2 {
+      margin: .2rem 0 .8rem
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: .55rem .9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #071426;
+    }
+
+    .btn.secondary {
+      background: #1f2937;
+      color: var(--text);
+    }
+
+    .row {
+      display: flex;
+      gap: .6rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    select,
+    input[type="number"] {
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: .45rem .55rem;
+      min-width: 180px;
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .status {
+      font-weight: 700
+    }
+
+    .grid {
+      display: grid;
+      gap: .6rem;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    .app {
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: .5rem .6rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .app:hover {
+      border-color: var(--accent)
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🎛️ Roku TV Controller <span class="muted">(192.168.4.80)</span></h1>
+      <div class="row">
+        <button class="btn" id="pwrOn">Power ON</button>
+        <button class="btn secondary" id="pwrOff">Power OFF</button>
+        <button class="btn secondary" id="refresh">Refresh</button>
+        <button class="btn" id="homeBtn">Home</button>
+        <button class="btn secondary" id="volDown">Vol −</button>
+        <button class="btn secondary" id="volUp">Vol +</button>
+        <button class="btn secondary" id="volMute">Mute</button>
+
+
+        <div class="row" style="margin-top:.6rem; gap:.8rem; align-items:stretch; flex-wrap:nowrap">
+          <!-- D-pad -->
+          <div class="remote">
+            <div class="r-row">
+              <button class="key sq" data-key="Up">▲</button>
+            </div>
+            <div class="r-row">
+              <button class="key sq" data-key="Left">◀</button>
+              <button class="key ok" data-key="Select">OK</button>
+              <button class="key sq" data-key="Right">▶</button>
+            </div>
+            <div class="r-row">
+              <button class="key sq" data-key="Down">▼</button>
+            </div>
+            <div class="r-row" style="margin-top:.4rem">
+              <button class="key pill" data-key="Back">Back</button>
+              <button class="key pill" data-key="Info">Options</button>
+              <button class="key pill" id="goHome" data-key="Home">Home</button>
+            </div>
+          </div>
+
+          <!-- Transport + text -->
+          <div class="remote-side">
+            <div class="r-row">
+              <button class="key pill" data-key="Rev">⏪</button>
+              <button class="key pill" data-key="PlayPause">⏯</button>
+              <button class="key pill" data-key="Fwd">⏩</button>
+              <button class="key pill" data-key="InstantReplay">↺</button>
+            </div>
+            <div class="r-row" style="margin-top:.5rem">
+              <input id="textInput" placeholder="Type text for active field…" />
+              <button class="btn" id="sendText">Send</button>
+            </div>
+            <div class="small muted" id="activeApp">Active app: —</div>
+          </div>
+        </div>
+
+
+        <span class="muted">Use “Fast TV Start” on Roku TV for network wake.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Inputs</h2>
+      <div class="row">
+        <select id="inputKey">
+          <option value="InputHDMI1">HDMI 1</option>
+          <option value="InputHDMI2">HDMI 2</option>
+          <option value="InputHDMI3">HDMI 3</option>
+          <option value="InputHDMI4">HDMI 4</option>
+          <option value="InputAV1">AV 1</option>
+          <option value="InputTuner">TV Tuner</option>
+        </select>
+        <button class="btn" id="setInput">Switch Input</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>System Info</h2>
+      <pre id="info"
+        style="white-space:pre-wrap; font-size: 12px; background:#0b1220; border:1px solid #334155; padding:.6rem; border-radius:10px; max-height: 260px; overflow:auto;">
+      </pre>
+    </div>
+
+    <!-- ... keep your <head> styles; add/replace the Apps card & script below ... -->
+
+    <div class="card">
+      <h2>Installed Apps</h2>
+      <div id="appsWrap"></div>
+    </div>
+
+    <script>
+      const API = ""; // same origin
+
+      async function jget(p) {const r = await fetch(`${API}/api${p}`); if (!r.ok) throw new Error(await r.text()); return r.json();}
+      async function jpost(p, b) {const r = await fetch(`${API}/api${p}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b || {})}); if (!r.ok) throw new Error(await r.text()); return r.json();}
+
+      document.getElementById("pwrOn").onclick = () => jpost("/power", {on: true}).catch(e => alert(e.message));
+      document.getElementById("pwrOff").onclick = () => jpost("/power", {on: false}).catch(e => alert(e.message));
+      document.getElementById("refresh").onclick = () => {loadInfo(); loadApps();};
+
+      document.getElementById("homeBtn").onclick = () => jpost("/home", {}).catch(e => alert(e.message));
+      document.getElementById("volUp").onclick = () => jpost("/volume", {action: "VolumeUp"}).catch(e => alert(e.message));
+      document.getElementById("volDown").onclick = () => jpost("/volume", {action: "VolumeDown"}).catch(e => alert(e.message));
+      document.getElementById("volMute").onclick = () => jpost("/volume", {action: "VolumeMute"}).catch(e => alert(e.message));
+
+      document.getElementById("setInput").onclick = async () => {
+        const key = document.getElementById("inputKey").value;
+        try {await jpost("/input", {key});} catch (e) {alert("Switch input failed: " + e.message);}
+      };
+
+      async function loadInfo() {
+        try {
+          const data = await jget("/device-info");
+          document.getElementById("info").textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+          document.getElementById("info").textContent = "Failed to load device-info: " + e.message;
+        }
+      }
+
+      /* 🔎 Categorize apps by simple heuristics (names).
+         Adjust or add buckets as you like. */
+      function categorize(apps) {
+        const buckets = {
+          "Streaming": [],
+          "Sports": [],
+          "Kids & Family": [],
+          "Music": [],
+          "Utilities": [],
+          "Other": [],
+        };
+
+        const is = (name, arr) => arr.some(a => name.includes(a));
+        apps.forEach(a => {
+          const n = a.name.toLowerCase();
+
+          if (is(n, ["netflix", "prime", "hulu", "disney", "max", "hbo", "apple tv", "paramount", "peacock", "tubi", "pluto", "roku", "youtube", "plex", "sling", "crunchyroll", "kanopy", "fubotv", "showtime"]))
+            return buckets["Streaming"].push(a);
+
+          if (is(n, ["espn", "nba", "mlb", "nfl", "nhl", "f1", "soccer", "football", "golf", "tennis", "fox sports", "cbs sports"]))
+            return buckets["Sports"].push(a);
+
+          if (is(n, ["kids", "nick", "cartoon", "pbs", "disney junior", "boomerang"]))
+            return buckets["Kids & Family"].push(a);
+
+          if (is(n, ["spotify", "pandora", "music", "tidal", "amazon music", "youtube music", "iheartradio"]))
+            return buckets["Music"].push(a);
+
+          if (is(n, ["settings", "media player", "photos", "browser", "cast", "airplay", "screen mirror", "file", "utility", "remote"]))
+            return buckets["Utilities"].push(a);
+
+          return buckets["Other"].push(a);
+        });
+
+        // prune empty buckets
+        return Object.fromEntries(Object.entries(buckets).filter(([, v]) => v.length));
+      }
+
+      function appCard(app) {
+        const el = document.createElement("button");
+        el.className = "app";
+        el.title = `${app.name} (${app.id})`;
+        el.innerHTML = `
+    <img loading="lazy" src="${app.icon}" alt="${app.name} icon" />
+    <span>${app.name}</span>
+  `;
+        el.onclick = async () => {
+          el.disabled = true;
+          try {await jpost("/launch", {appId: app.id});}
+          catch (e) {alert("Launch failed: " + e.message);}
+          finally {el.disabled = false;}
+        };
+        return el;
+      }
+
+      async function loadApps() {
+        const wrap = document.getElementById("appsWrap");
+        wrap.innerHTML = "<div class='muted'>Loading apps…</div>";
+        try {
+          const {apps} = await jget("/apps");
+          const cats = categorize(apps);
+
+          // Render categorized sections
+          wrap.innerHTML = "";
+          Object.entries(cats).forEach(([label, list]) => {
+            const section = document.createElement("section");
+            section.className = "apps-section";
+            section.innerHTML = `<h3>${label}</h3><div class="apps-grid"></div>`;
+            const grid = section.querySelector(".apps-grid");
+            list.sort((a, b) => a.name.localeCompare(b.name)).forEach(a => grid.appendChild(appCard(a)));
+            wrap.appendChild(section);
+          });
+
+          if (!wrap.children.length) wrap.innerHTML = "<div class='muted'>No apps found.</div>";
+        } catch (e) {
+          wrap.innerHTML = "<div class='muted'>Failed to load apps: " + e.message + "</div>";
+        }
+      }
+      // Keypress buttons
+      document.querySelectorAll(".key[data-key]").forEach(btn => {
+        btn.onclick = async () => {
+          const key = btn.getAttribute("data-key");
+          try {await jpost("/keypress", {key});}
+          catch (e) {alert("Key failed: " + e.message);}
+        };
+      });
+
+      // Send text to focused field in current app
+      document.getElementById("sendText").onclick = async () => {
+        const val = document.getElementById("textInput").value || "";
+        if (!val.trim()) return;
+        try {await jpost("/text", {text: val});}
+        catch (e) {alert("Text failed: " + e.message);}
+      };
+
+      // Show active app
+      async function loadActiveApp() {
+        try {
+          const data = await jget("/active-app"); // { 'active-app': { app: { id, '#text': name } } }
+          const app = data && (data["active-app"]?.app || {});
+          const name = app["#text"] || app.text || app.name || "(Home)";
+          document.getElementById("activeApp").textContent = `Active app: ${name} (${app.id ?? "n/a"})`;
+        } catch {
+          document.getElementById("activeApp").textContent = "Active app: (unavailable)";
+        }
+      }
+
+      // Refresh active app on load and when you press Home/Back/OK
+      ["goHome"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", () => setTimeout(loadActiveApp, 600));
+      });
+      document.querySelectorAll('.key[data-key="Back"], .key[data-key="Select"]').forEach(el => {
+        el.addEventListener("click", () => setTimeout(loadActiveApp, 600));
+      });
+
+      // Initial
+      loadActiveApp();
+      // Initial load
+      loadInfo();
+      loadApps();
+    </script>
+
+    <style>
+      /* 🔧 Add/extend these styles for nicer icon buttons and sections */
+      .apps-section {
+        margin-top: .5rem
+      }
+
+      .apps-section h3 {
+        margin: .2rem 0 .5rem;
+        opacity: .9;
+        font-size: 1.05rem;
+      }
+
+      .apps-grid {
+        display: grid;
+        gap: .8rem;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      }
+
+      .app {
+        display: grid;
+        gap: .5rem;
+        place-items: center;
+        padding: .8rem .6rem;
+        background: #0b1220;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: transform .08s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease;
+      }
+
+      .app:hover {
+        border-color: #60a5fa;
+        transform: translateY(-1px);
+      }
+
+      .app:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+      }
+
+      .app img {
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35));
+      }
+
+      .app span {
+        color: #e5e7eb;
+        font-size: .92rem;
+        text-align: center;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+      }
+
+      #volUp,
+      #volDown,
+      #volMute,
+      #homeBtn {
+        min-width: 90px;
+      }
+
+
+      .remote {
+        display: grid;
+        gap: .4rem;
+      }
+
+      .r-row {
+        display: flex;
+        gap: .4rem;
+        justify-content: center;
+      }
+
+      .key {
+        background: #1f2937;
+        color: #e5e7eb;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: .5rem .8rem;
+        cursor: pointer;
+      }
+
+      .key:hover {
+        border-color: #60a5fa;
+      }
+
+      .key.sq {
+        width: 56px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+      }
+
+      .key.ok {
+        width: 86px;
+        height: 48px;
+        font-weight: 700;
+        background: #60a5fa;
+        color: #061225;
+        border: none;
+      }
+
+      .key.pill {
+        padding: .5rem .9rem;
+      }
+
+      .remote-side {
+        display: grid;
+        gap: .6rem;
+        align-content: start;
+      }
+
+      #textInput {
+        background: #0b1220;
+        color: #e5e7eb;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: .45rem .55rem;
+        min-width: 220px;
+      }
+    </style>
+
+</body>
+
+</html>
