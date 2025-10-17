@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Roku TV Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+
+<body>
+  <div class="topbar">
+    <h1>🎛️ Roku TV Controller <span class="muted">(192.168.4.80)</span></h1>
+    <div class="row">
+      <a href="/info" class="btn secondary">System Info</a>
+      <button class="btn secondary" id="refresh">Refresh</button>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- LEFT -->
+    <div class="left-col">
+      <div class="card">
+        <h2>Controls</h2>
+        <div class="row">
+          <button class="btn" id="pwrOn">Power ON</button>
+          <button class="btn secondary" id="pwrOff">Power OFF</button>
+          <button class="btn secondary" id="homeBtn">Home</button>
+          <button class="btn secondary" id="volDown">Vol −</button>
+          <button class="btn secondary" id="volUp">Vol +</button>
+          <button class="btn secondary" id="volMute">Mute</button>
+        </div>
+
+        <div class="row remote-wrap">
+          <div class="remote">
+            <div class="r-row"><button class="key sq" data-key="Up">▲</button></div>
+            <div class="r-row">
+              <button class="key sq" data-key="Left">◀</button>
+              <button class="key ok" data-key="Select">OK</button>
+              <button class="key sq" data-key="Right">▶</button>
+            </div>
+            <div class="r-row"><button class="key sq" data-key="Down">▼</button></div>
+            <div class="r-row r-small">
+              <button class="key pill" data-key="Back">Back</button>
+              <button class="key pill" data-key="Info">Options</button>
+            </div>
+          </div>
+
+          <div class="remote-side">
+            <div class="r-row">
+              <button class="key pill" data-key="Rev">⏪</button>
+              <button class="key pill" data-key="PlayPause">⏯</button>
+              <button class="key pill" data-key="Fwd">⏩</button>
+              <button class="key pill" data-key="InstantReplay">↺</button>
+            </div>
+            <div class="r-row">
+              <input id="textInput" placeholder="Type text for active field…" />
+              <button class="btn" id="sendText">Send</button>
+            </div>
+            <div class="muted" id="activeApp">Active app: —</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Inputs</h2>
+        <div class="row">
+          <select id="inputKey">
+            <option value="InputHDMI1">HDMI 1</option>
+            <option value="InputHDMI2">HDMI 2</option>
+            <option value="InputHDMI3">HDMI 3</option>
+            <option value="InputHDMI4">HDMI 4</option>
+            <option value="InputAV1">AV 1</option>
+            <option value="InputTuner">TV Tuner</option>
+          </select>
+          <button class="btn" id="setInput">Switch Input</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-col">
+      <div class="card">
+        <div class="apps-top">
+          <h2>Installed Apps</h2>
+          <div class="row">
+            <input id="appFilter" type="text" placeholder="Filter apps…" />
+            <button class="btn secondary" id="clearFilter">Clear</button>
+          </div>
+        </div>
+        <div id="appsGrid" class="apps-grid"></div>
+        <div class="muted" id="appsStatus" style="margin-top:.5rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/control.js"></script>
+</body>
+
+</html>

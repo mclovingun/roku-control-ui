@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Roku System Info</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="css/info.css" />
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>Roku System Info</h1>
+      <div class="right">
+        <a href="/" class="btn">← Back</a>
+        <button id="refresh" class="btn">⟳ Refresh</button>
+        <button id="copy" class="btn">📋 Copy JSON</button>
+        <button id="download" class="btn primary">⬇ Download JSON</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="left">
+        <div class="card">
+          <h2>Overview</h2>
+          <div class="kpis" id="kpis"></div>
+          <div class="badges" id="badges"></div>
+        </div>
+        <div class="card">
+          <h2>Raw Data</h2>
+          <details open>
+            <summary>View raw JSON</summary>
+            <pre id="json">Loading…</pre>
+          </details>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="right">
+        <div class="card">
+          <div class="toolbar">
+            <h2>All Fields</h2>
+            <input id="q" type="search" placeholder="Filter (key or value)..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="muted" id="count" style="margin-top:.5rem"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/info.js"></script>
+</body>
+
+</html>
